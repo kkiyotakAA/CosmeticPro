@@ -1,0 +1,13 @@
+﻿CREATE TABLE users(id INTEGER PRIMARY KEY,last TEXT,first TEXT,middle TEXT,login TEXT UNIQUE NOT NULL,role TEXT);
+CREATE TABLE categories(id INTEGER PRIMARY KEY,name TEXT UNIQUE);
+CREATE TABLE subcategories(id INTEGER PRIMARY KEY,category INTEGER REFERENCES categories,name TEXT,UNIQUE(category,name));
+CREATE TABLE makers(id INTEGER PRIMARY KEY,name TEXT UNIQUE);
+CREATE TABLE variants(id INTEGER PRIMARY KEY,name TEXT UNIQUE);
+CREATE TABLE models(id INTEGER PRIMARY KEY,sub INTEGER NOT NULL REFERENCES subcategories,image TEXT,name TEXT,maker INTEGER NOT NULL REFERENCES makers,description TEXT,ingredients TEXT,base INTEGER CHECK(base>=0),UNIQUE(name,maker));
+CREATE TABLE stock(id INTEGER PRIMARY KEY,model INTEGER NOT NULL REFERENCES models,variant INTEGER NOT NULL REFERENCES variants,qty INTEGER NOT NULL CHECK(qty>=0),price INTEGER NOT NULL CHECK(price>=0),UNIQUE(model,variant));
+CREATE TABLE orders(id INTEGER PRIMARY KEY AUTOINCREMENT,day TEXT NOT NULL,client INTEGER NOT NULL REFERENCES users);
+CREATE TABLE items(ord INTEGER REFERENCES orders ON DELETE CASCADE,sku INTEGER REFERENCES stock,qty INTEGER NOT NULL CHECK(qty>0),price INTEGER NOT NULL CHECK(price>=0),PRIMARY KEY(ord,sku));
+CREATE TRIGGER restore AFTER DELETE ON items BEGIN UPDATE stock SET qty=qty+old.qty WHERE id=old.sku; END;
+CREATE VIEW people AS SELECT id,last||' '||first||' '||middle AS fio,login,role FROM users;
+CREATE VIEW goods AS SELECT m.id,m.name,k.name maker,c.name category,b.name sub,m.image,m.description,m.ingredients,m.base FROM models m JOIN makers k ON k.id=m.maker JOIN subcategories b ON b.id=m.sub JOIN categories c ON c.id=b.category;
+CREATE VIEW positions AS SELECT s.id,s.model,g.name,g.maker,v.name variant,s.qty,s.price FROM stock s JOIN goods g ON g.id=s.model JOIN variants v ON v.id=s.variant;

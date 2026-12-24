@@ -1,0 +1,18 @@
+digraph sales {
+ graph [rankdir=TB, bgcolor="transparent", dpi=180, nodesep=0.25, ranksep=0.4, pad=0.1]
+ node [shape=record, fontname="Calibri",fontsize=15, color="#39578C",style=filled,fillcolor="#EFF4FF"]
+ edge [color="#365FA8",dir=both,arrowtail=tee,arrowhead=crow]
+ categories [label="{categories|PK id\lname\l}"]
+ subcategories [label="{subcategories|PK id\lFK category\lname\l}"]
+ makers [label="{makers|PK id\lname\l}"]
+ models [label="{models|PK id\lFK sub, maker\lname, base\limage, description\lingredients\l}"]
+ variants [label="{variants|PK id\lname\l}"]
+ stock [label="{stock|PK id\lFK model, variant\lqty, price\l}"]
+ items [label="{items|PK, FK ord\lPK, FK sku\lqty, price\l}"]
+ orders [label="{orders|PK id\lFK client\lday\l}"]
+ users [label="{users|PK id\llogin, role\llast, first, middle\l}"]
+ categories -> subcategories -> models -> stock -> items
+ makers -> models
+ variants -> stock
+ users -> orders -> items
+}
